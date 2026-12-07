@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BLACK BLUE CHESS</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;pointer-events:none">
+    <defs>
+      <linearGradient id="wGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f8fafc"/>
+        <stop offset="60%" stop-color="#bae6fd"/>
+        <stop offset="100%" stop-color="#60a5fa"/>
+      </linearGradient>
+      <linearGradient id="bGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1e293b"/>
+        <stop offset="55%" stop-color="#090d16"/>
+        <stop offset="100%" stop-color="#030712"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span>BLACK // BLUE</span>
+      <span class="badge">CHESS CLUB</span>
+    </div>
+
+    <div class="bank-strip">
+      <div class="bank-pill">
+        <span class="lbl">BANK</span>
+        <span class="val money" id="bankrollVal">$10,000</span>
+      </div>
+      <div class="bank-pill">
+        <span class="lbl">W / L / D</span>
+        <span class="val" id="recordVal">0 / 0 / 0</span>
+      </div>
+      <div class="bank-pill">
+        <span class="lbl">STAKE</span>
+        <span class="val money" id="stakeVal">$0</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn" id="soundBtn">Звук: ВКЛ</button>
+      <button type="button" class="btn" id="flipBtn">Перевернуть</button>
+      <button type="button" class="btn" id="undoBtn">Назад</button>
+      <button type="button" class="btn btn-accent" id="newBtn">Новая партия</button>
+    </div>
+  </header>
+
+  <main class="arena">
+    <aside class="side-left">
+      <section class="panel setup-panel">
+        <div class="panel-title">Настройки стола</div>
+        <div class="form-row">
+          <label>Режим</label>
+          <select id="modeSel">
+            <option value="ai">Против бота</option>
+            <option value="pvp">На двоих</option>
+          </select>
+        </div>
+        <div class="form-row" id="levelRow">
+          <label>Сложность</label>
+          <select id="levelSel">
+            <option value="casual">Casual (легкий)</option>
+            <option value="club" selected>Club (средний)</option>
+            <option value="shark">Shark (жесткий)</option>
+          </select>
+        </div>
+        <div class="form-row" id="colorRow">
+          <label>Цвет</label>
+          <select id="colorSel">
+            <option value="w">Белые (серебро)</option>
+            <option value="b">Черные (обсидиан)</option>
+          </select>
+        </div>
+        <div class="form-row" id="stakeRow">
+          <label>Ставка</label>
+          <select id="stakeSel">
+            <option value="0">$0 (фриплей)</option>
+            <option value="250" selected>$250</option>
+            <option value="1000">$1,000</option>
+            <option value="2500">$2,500</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Таймер</label>
+          <select id="clockSel">
+            <option value="180+2">3 + 2 (блиц)</option>
+            <option value="300+0" selected>5 + 0</option>
+            <option value="600+0">10 + 0</option>
+            <option value="0+0">Без таймера</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-full btn-ghost" id="refillBtn">Пополнить банк до $10,000</button>
+      </section>
+
+      <section class="panel status-panel">
+        <div class="status-badge" id="statusBanner">Ход белых</div>
+        <div class="eval-bar-wrap">
+          <div class="eval-bar" id="evalBar" style="width:50%"></div>
+        </div>
+        <div class="eval-meta">
+          <span>Баланс материала</span>
+          <span class="mono" id="matDiff">0</span>
+        </div>
+      </section>
+    </aside>
+
+    <section class="board-stage">
+      <div class="player-bar" id="topPlayerBar">
+        <div class="p-info">
+          <span class="p-dot" id="topDot"></span>
+          <span class="p-name" id="topName">Black Blue AI</span>
+        </div>
+        <div class="captured-row" id="topCaptured"></div>
+        <div class="clock mono" id="topClock">05:00</div>
+      </div>
+
+      <div class="board-frame">
+        <div class="board-grid" id="boardGrid"></div>
+        <div class="anim-layer" id="animLayer"></div>
+
+        <div class="promo-overlay hidden" id="promoOverlay">
+          <div class="promo-box">
+            <div class="promo-title">Превращение пешки</div>
+            <div class="promo-choices" id="promoChoices"></div>
+          </div>
+        </div>
+
+        <div class="finish-overlay hidden" id="finishOverlay">
+          <div class="finish-card">
+            <div class="finish-tag" id="finishTag">CHECKMATE</div>
+            <div class="finish-sub" id="finishSub"></div>
+            <div class="finish-payout hidden" id="finishPayout"></div>
+            <button type="button" class="btn btn-accent" id="playAgainBtn">Играть еще</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-bar" id="botPlayerBar">
+        <div class="p-info">
+          <span class="p-dot" id="botDot"></span>
+          <span class="p-name" id="botName">Вы</span>
+        </div>
+        <div class="captured-row" id="botCaptured"></div>
+        <div class="clock mono" id="botClock">05:00</div>
+      </div>
+    </section>
+
+    <aside class="side-right">
+      <section class="panel moves-panel">
+        <div class="panel-title">
+          <span>Запись партии</span>
+          <span class="mono muted" id="plyCount">0 ходов</span>
+        </div>
+        <div class="moves-list" id="movesList"></div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-title">Последние столы</div>
+        <div class="recent-list" id="recentList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="/static/pieces.js"></script>
+  <script src="/static/sound.js"></script>
+  <script src="/static/game.js"></script>
+</body>
+</html>
